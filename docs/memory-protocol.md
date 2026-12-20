@@ -2,7 +2,7 @@
 
 ## 两个「水位」
 
-别把这两个数混着看：
+先分清这两个数：
 
 - **显示水位（surface）**：token-meter 的启发式估算，`contextPressure.surfaceTokens`。偏小（cache 命中多时尤其明显）。
 - **压缩压力（pressure）**：provider 报回来的真实用量：`inputTokens + cacheReadTokens + cacheWriteTokens`，不含 output。`contextPressure.pressureTokens`。
@@ -46,9 +46,9 @@ threshold = floor(min(W * thresholdRatio, W − reservedCompletion − headroomT
 ## 什么算危险
 
 - 压力 ≥40%：正常，应该会压。
-- 压完没降 / 连续失败 / 日志里有 compaction/end 的错误：看日志、试 `/compact`、再不行就换窗。
-- 压力 >45% 还没回落：别硬撑，写好交接，换窗。
-- 也不用 35% 就换：压缩是常规动作，不是事故。
+- 压后未降、连续失败，或日志里出现 compaction/end 错误：先查日志，再试 `/compact`；仍不行就换窗。
+- 压力 >45% 还没回落：不必硬撑，写好交接，换窗。
+- 也不必见 35% 就换窗：压缩是常规动作，不是事故。
 
 ## 换窗（handoff）
 
