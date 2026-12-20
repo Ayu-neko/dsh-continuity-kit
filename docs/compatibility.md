@@ -13,7 +13,7 @@
 | `tools/continuity.py` | v0.1.0；Python 7 个测试过；本机真数据 status 跑过 |
 | 记忆模板 | v0.1.0 |
 | 链式心跳提示词 | v0.1.0；本机实际链式心跳用同一套规则跑过 |
-| 清单插件通用版 | v0.1.0；Node 5 个测试过；真实 profile 安装情况见 CHANGELOG / 发布说明 |
+| 清单插件通用版 | v0.1.0；Node 5 个测试过；在本机测试 profile 用 install_bundle 装过：enabled=true、fiberPhase=active（UI 截图未验） |
 | 干净工作区 `init → check → status → diary` | 2026-12-20 临时目录里跑过，通过 |
 | 全新 DSH profile 从零安装 | **未做**——没在本机重装一个全新 DSH 来验 |
 
