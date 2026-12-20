@@ -1,0 +1,5 @@
+- insert:
+    - id: continuity-board
+      name: 'dsh-continuity-board'
+      config:
+        todoFile: null

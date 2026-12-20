@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Continuity board",
+    "description": "Adds a right-sidebar page: the top half is your todo list from memory/todo.md (check, add, delete); the bottom half lists all scheduled tasks (create, pause, delete). Requires the better-sidebar plugin for its tab API. Reads and writes only the local todo.md and DSH's schedule service; no network."
+  }
+}

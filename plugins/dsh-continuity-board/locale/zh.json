@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "续航清单",
+    "description": "在 DSH 右侧栏加一页：上半是 memory/todo.md 的待办（可勾选、添加、删除），下半是全部定时任务（可新建、暂停、删除）。需要 better-sidebar 插件提供右侧栏 tab 接口；只读/写本机的 todo.md 和 DSH 的 schedule 服务，不联网。"
+  }
+}

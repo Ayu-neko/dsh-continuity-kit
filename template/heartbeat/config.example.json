@@ -1,0 +1,9 @@
+{
+  "title": "心跳（链式）",
+  "interval_min_minutes": 60,
+  "interval_max_minutes": 120,
+  "quiet_hours": ["03:00", "08:00"],
+  "notes_file": "notes/自习/YYYY-MM-DD.md",
+  "todo_file": "memory/todo.md",
+  "_comment": "这是给人看的默认值，不直接驱动代码。把想要的数写进 continuity/heartbeat/prompt.zh.md 的原文里。"
+}

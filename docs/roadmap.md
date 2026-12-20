@@ -7,4 +7,17 @@
 - **M4** 干净环境验收：全新 profile / 工作区按 README 走通（不动现用配置）
 - **M5** 公开发布 v0.1.0：tag、CHANGELOG、issue 模板、截图
 
+## 2026-12-20 v0.1.0 时
+
+- M0–M3 完成；M4 做了临时工作区 `init → check → status → diary` 与单元测试；「全新 DSH profile」没做。
+- M5：tag v0.1.0、CHANGELOG 已做；截图没有（这次没做界面截图）。
+
+## 下一步（v0.2 候选）
+
+- 录一张右侧栏续航清单的截图，补进 README。
+- 把「全新 profile」验收真的做出来（另一个 DSH home）。
+- 让 `status` 读取用户实际的 thresholdRatio（现在只能 `--ratio` 手传）。
+- 一键 `init` 的更多平台支持 / 更好的报错。
+- 收 issue 里别人报的环境差异。
+
 每一步都做到：不包含任何个人信息；README 能照着做；能回滚。
