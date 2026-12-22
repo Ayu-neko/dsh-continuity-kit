@@ -53,11 +53,12 @@ class Tests(unittest.TestCase):
         self.root = Path(self.tmp.name)
         self.cache = self.root / "cache"
         self._env = {k: os.environ.get(k) for k in (
-            "DSH_PROFILE_DIR", "DSH_PROFILE", "DSH_CONTINUITY_PROJCACHE")}
+            "DSH_PROFILE_DIR", "DSH_PROFILE", "DSH_HOME", "DSH_CONTINUITY_PROJCACHE")}
         for k in self._env:
             os.environ.pop(k, None)
         make_cache(self.cache, "session-aaa", surface=225_865, pressure=302_348, last=1)
         make_cache(self.cache, "session-bbb", surface=419_000, pressure=419_000, last=2)
+        os.environ["DSH_HOME"] = str(self.root / "home")
         os.environ["DSH_CONTINUITY_PROJCACHE"] = str(self.cache)
 
     def tearDown(self):
@@ -157,6 +158,22 @@ class Tests(unittest.TestCase):
         data = json.loads(buf.getvalue())
         self.assertEqual(data["thresholdRatio"], 0.5)
         self.assertEqual(data["thresholdSource"], "cli")
+
+    def test_threshold_ratio_from_sole_profile_without_env(self):
+        prof = self.root / "home" / "profiles" / "only-one"
+        prof.mkdir(parents=True)
+        (prof / "cordis.patch.yml").write_text(
+            "- id: compaction-basic\n  config:\n    thresholdRatio: 0.45\n",
+            encoding="utf-8")
+        ratio, source = continuity.resolve_threshold_ratio()
+        self.assertAlmostEqual(ratio, 0.45)
+        self.assertEqual(source, "profile")
+        # 两个 profile 就不猜，回退默认。
+        prof2 = self.root / "home" / "profiles" / "another"
+        prof2.mkdir()
+        (prof2 / "cordis.patch.yml").write_text("", encoding="utf-8")
+        self.assertEqual(continuity.resolve_threshold_ratio(),
+                         (continuity.DEFAULT_RATIO, "default"))
 
     def test_diary_creates_and_appends(self):
         buf = io.StringIO()

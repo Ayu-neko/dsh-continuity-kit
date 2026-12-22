@@ -32,7 +32,7 @@ python tools\continuity.py diary "今天学了 X"   # 写进 memory/diary/YYYY-M
 python tools\continuity.py check            # 模板和水位缓存都在不在
 ```
 
-- `status` 的两行不是一回事：第一行 **显示水位**是 surface 估算；第二行 **压缩压力**才是 compaction 的判定依据。不传 `--ratio` 时会读当前 profile 的 `compaction-basic.config.thresholdRatio`（`DSH_PROFILE_DIR` 优先）；读不到或 disabled 就用 0.4，`--ratio` 显式传了以它为准。1,048,576 的窗口、0.4 → 阈值 **419,430 token**。
+- `status` 的两行不是一回事：第一行 **显示水位**是 surface 估算；第二行 **压缩压力**才是 compaction 的判定依据。不传 `--ratio` 时会读当前 profile 的 `compaction-basic.config.thresholdRatio`（`DSH_PROFILE_DIR` 优先；只有一个 profile 时自动找）；读不到或 disabled 就用 0.4，`--ratio` 显式传了以它为准。1,048,576 的窗口、0.4 → 阈值 **419,430 token**。
 - 清单插件装好后，右侧栏一页就是你的 `memory/todo.md` 和全部定时任务。
 - 心跳是一条一次性定时任务。第一次用 `schedule_create` 建；prompt 里写着「醒来先排下一次」，链就自己走下去。
 
@@ -44,7 +44,7 @@ python tools\continuity.py check            # 模板和水位缓存都在不在
 - **压过之后不慌**：`docs/memory-protocol.md` 把 DSH 自动压缩的两种动作（先剪旧工具输出 → 不够再摘要）、阈值公式、实测数字都写清了。
 - **换窗有仪式**：`CONTINUITY.md` 里的四步交接清单，和 `tools/continuity.py` 的 check 一起用，不会把上一窗的东西忘掉。
 - **全是薄薄的一层**：`continuity.py` 纯标准库单文件；插件是 ~260 行的 Host 半 + 一份浏览器端右栏页；模板是 Markdown。没有服务、没有数据库、不联网。
-- **有测试**：Python 10 个、Node 5 个单元测试；一个空工作区的 `init → check → status → diary` 全流程也跑过。
+- **有测试**：Python 11 个、Node 5 个单元测试；一个空工作区的 `init → check → status → diary` 全流程也跑过。
 
 ## 实测数字
 

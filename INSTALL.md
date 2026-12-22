@@ -90,7 +90,7 @@ DSH 还没跑过会话，或者 DSH 的 home 不在默认的 `~/.dsh`。可以�
 先确认 better-sidebar 在；再确认插件是启用的；然后 Ctrl+R。新会话的右栏是分开记的，要用 **+** 手动加一次。
 
 **能换个压缩阈值吗**
-真正生效的是你的 DSH profile 里 `compaction-basic` 的 `thresholdRatio`；改完后直接重跑 `status`，它会自己读（`DSH_PROFILE_DIR` 找的话；也认 `DSH_PROFILE`）。读不到或 disabled 时回退 0.4。想临时看别的值就 `status --ratio 0.5`，手传优先。
+真正生效的是你的 DSH profile 里 `compaction-basic` 的 `thresholdRatio`；改完后直接重跑 `status`，它会自己读（`DSH_PROFILE_DIR`，其次 `DSH_PROFILE`；都没设但只有一个 profile 时也会找到它）。读不到或 disabled 时回退 0.4。想临时看别的值就 `status --ratio 0.5`，手传优先。
 
 **它联网吗**
 不。`continuity.py` 只读本地 DSH 缓存和本工作区文件；插件只读写 `memory/todo.md` 与 DSH 自己的 schedule 服务。DSH 自己调用模型是 DSH 的事，与这套模板无关。

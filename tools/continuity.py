@@ -44,6 +44,13 @@ def profile_patch_path() -> Path | None:
         p = _dsh_home() / "profiles" / profile / "cordis.patch.yml"
         if p.is_file():
             return p
+    # 普通终端里可能没有 DSH_PROFILE_DIR / DSH_PROFILE。只有一个 profile 时没有歧义，就用它。
+    try:
+        candidates = list((_dsh_home() / "profiles").glob("*/cordis.patch.yml"))
+    except OSError:
+        candidates = []
+    if len(candidates) == 1:
+        return candidates[0]
     return None
 
 
