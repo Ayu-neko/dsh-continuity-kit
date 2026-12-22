@@ -18,6 +18,7 @@ import argparse
 import datetime as dt
 import json
 import os
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -29,6 +30,68 @@ ROOT = Path(__file__).resolve().parent.parent
 def _dsh_home() -> Path:
     env = os.environ.get("DSH_HOME")
     return Path(env) if env else Path.home() / ".dsh"
+
+
+def profile_patch_path() -> Path | None:
+    """当前 DSH profile 的 cordis.patch.yml；找不到就返回 None。"""
+    profile_dir = os.environ.get("DSH_PROFILE_DIR")
+    if profile_dir:
+        p = Path(profile_dir) / "cordis.patch.yml"
+        if p.is_file():
+            return p
+    profile = os.environ.get("DSH_PROFILE")
+    if profile:
+        p = _dsh_home() / "profiles" / profile / "cordis.patch.yml"
+        if p.is_file():
+            return p
+    return None
+
+
+def read_threshold_ratio(patch_path: Path) -> float | None:
+    """从 cordis.patch.yml 的 compaction-basic 块读 thresholdRatio。
+
+    只认这个块里的值；disabled: true 或值不合法时返回 None。
+    用的是文本片段解析（不引第三方 YAML 库），宁可回退到默认值也不瞎猜。
+    """
+    try:
+        lines = Path(patch_path).read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return None
+    for i, line in enumerate(lines):
+        if not re.match(r"^\s*(?:-\s+)?id\s*:\s*['\"]?compaction-basic['\"]?\s*(?:#.*)?$", line):
+            continue
+        base = len(line) - len(line.lstrip())
+        block: list[str] = []
+        for nxt in lines[i + 1:]:
+            if nxt.strip() and not nxt.lstrip().startswith("#"):
+                if len(nxt) - len(nxt.lstrip()) <= base:
+                    break
+                block.append(nxt)
+        if any(re.match(r"^\s*disabled\s*:\s*true\b", x, re.I) for x in block):
+            continue
+        for x in block:
+            m = re.match(r"^\s*thresholdRatio\s*:\s*([^#]+)", x)
+            if not m:
+                continue
+            try:
+                value = float(m.group(1).strip().strip("'\""))
+            except ValueError:
+                continue
+            if 0 < value < 1:
+                return value
+    return None
+
+
+def resolve_threshold_ratio(ratio: float | None = None) -> tuple[float, str]:
+    """显式 --ratio 优先；否则读 profile；读不到就回退 0.4。"""
+    if ratio is not None:
+        return ratio, "cli"
+    patch = profile_patch_path()
+    if patch is not None:
+        value = read_threshold_ratio(patch)
+        if value is not None:
+            return value, "profile"
+    return DEFAULT_RATIO, "default"
 
 
 def session_cache_dir() -> Path:
@@ -92,7 +155,7 @@ def _verdict(pressure: float, line: int, window: int) -> str:
     return "健康"
 
 
-def row_status(r: dict, ratio: float = DEFAULT_RATIO) -> dict:
+def row_status(r: dict, ratio: float = DEFAULT_RATIO, threshold_source: str = "default") -> dict:
     w = max(int(r["window"]), 1)
     surface = r["surface"]
     pressure = r["pressure"]
@@ -108,6 +171,7 @@ def row_status(r: dict, ratio: float = DEFAULT_RATIO) -> dict:
         "surfacePercent": round(sp, 1),
         "pressurePercent": round(pp, 1),
         "thresholdRatio": ratio,
+        "thresholdSource": threshold_source,
         "thresholdTokens": line,
         "remainingTokens": max(0, line - pressure),
         "verdict": _verdict(pressure, line, w),
@@ -123,15 +187,17 @@ def _fmt(n) -> str:
     return str(n)
 
 
-def show(r: dict, ratio: float = DEFAULT_RATIO) -> None:
-    s = row_status(r, ratio)
+def show(r: dict, ratio: float = DEFAULT_RATIO, threshold_source: str = "default") -> None:
+    s = row_status(r, ratio, threshold_source)
+    src = {"profile": "取自 profile", "cli": "--ratio", "default": "默认"}.get(
+        threshold_source, threshold_source)
     print(f"{r['title'][:32]}  {r['sid'][:24]}")
     print(f"  显示水位 {_fmt(s['surfaceTokens'])} / {_fmt(s['contextWindow'])} = {s['surfacePercent']:.1f}%"
           "   （surface 启发式估算，不是压缩判定值）")
     if s["pressureTokens"]:
         print(f"  压缩压力 {_fmt(s['pressureTokens'])} / {_fmt(s['contextWindow'])} = "
               f"{s['pressurePercent']:.1f}%   {s['verdict']}")
-        print(f"    阈值 ≈ {_fmt(s['thresholdTokens'])}（thresholdRatio={ratio:g}）；"
+        print(f"    阈值 ≈ {_fmt(s['thresholdTokens'])}（thresholdRatio={ratio:g}，{src}）；"
               f"离阈值还差 {_fmt(s['remainingTokens'])}")
     else:
         print("  还没收到 provider usage，只有 surface 估算。")
@@ -149,21 +215,22 @@ def cmd_status(args) -> int:
         print(f"没找到会话缓存：{session_cache_dir()}")
         print("确认 DSH 正在用这个 home（可用环境变量 DSH_HOME）；或者用 --session 指定前缀。")
         return 1
+    ratio, threshold_source = resolve_threshold_ratio(args.ratio)
     if args.all:
         rows = sorted(rows, key=lambda x: (x["pressure"] or x["surface"]), reverse=True)[:10]
         for i, r in enumerate(rows):
             if args.json:
-                print(json.dumps(row_status(r, args.ratio), ensure_ascii=False))
+                print(json.dumps(row_status(r, ratio, threshold_source), ensure_ascii=False))
             else:
                 if i:
                     print()
-                show(r, args.ratio)
+                show(r, ratio, threshold_source)
         return 0
     r = max(rows, key=lambda x: (x["last"], x["mtime"]))
     if args.json:
-        print(json.dumps(row_status(r, args.ratio), ensure_ascii=False, indent=2))
+        print(json.dumps(row_status(r, ratio, threshold_source), ensure_ascii=False, indent=2))
     else:
-        show(r, args.ratio)
+        show(r, ratio, threshold_source)
     return 0
 
 
@@ -286,8 +353,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("session", nargs="?", default=None, help="session id 前缀（默认：最新一个）")
     p.add_argument("--all", action="store_true", help="所有会话按压力排序")
     p.add_argument("--json", action="store_true", help="输出 JSON")
-    p.add_argument("--ratio", type=float, default=DEFAULT_RATIO,
-                   help=f"compaction-basic 的 thresholdRatio（默认 {DEFAULT_RATIO}）")
+    p.add_argument("--ratio", type=float, default=None,
+                   help="手给的 thresholdRatio；不传就从当前 profile 的 compaction-basic 读，"
+                        f"读不到用 {DEFAULT_RATIO}")
     p.set_defaults(func=cmd_status)
 
     p = sub.add_parser("diary", help="往今天的日记追加一条")

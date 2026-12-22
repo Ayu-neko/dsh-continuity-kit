@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## 未发布 — 2026-12-22
+
+### Changed
+
+- `status` 不传 `--ratio` 时，从当前 DSH profile 的 `compaction-basic.config.thresholdRatio` 自动读；读不到或 disabled 回退 0.4；显式 `--ratio` 仍优先。
+- `--json` 多一个 `thresholdSource` 字段：`profile` / `cli` / `default`。
+- 加了 3 条阈值相关单元测试（Python 7 → 10）。
+- 查过同类后只做这一薄层：`dsh-context-truth` / `dsh-context-budget` / `dsh-context-doctor` / `dsh-sieve` 已做过监控、审计、裁剪和 UI，这套件仍保持「不装插件、终端可跑」。
+
 ## v0.1.0 — 2026-12-20
 
 第一个能装上用的版本。在 DSH 0.3.0-rc.4 / Windows 10 上测试。

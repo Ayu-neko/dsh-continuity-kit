@@ -22,6 +22,8 @@ threshold = floor(min(W * thresholdRatio, W − reservedCompletion − headroomT
 实测配置：W = 1,048,576，thresholdRatio = 0.4，headroomTokens = 65,536，reservedCompletion = 请求的 maxTokens = 256,000。
 → threshold = min(419,430, 727,040) = **419,430**。每个 step 前比一次，`totalTokens ≥ threshold` 就触发。
 
+`continuity.py status` 从 2026-12-22 起会自动读 profile 的 `thresholdRatio`，但阈值只按 `W × ratio` 这一支算，没读 headroom / reservedCompletion。ratio 很高、后一支先到时它显示的线会偏大；那一步以 DSH 的判定为准。
+
 ## 两个水位差多少
 
 2026-12-19 17:44 实测：surface 225,865（21.5%）vs pressure 302,348（28.8%），约 1.34 倍。

@@ -52,11 +52,27 @@ class Tests(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name)
         self.cache = self.root / "cache"
+        self._env = {k: os.environ.get(k) for k in (
+            "DSH_PROFILE_DIR", "DSH_PROFILE", "DSH_CONTINUITY_PROJCACHE")}
+        for k in self._env:
+            os.environ.pop(k, None)
         make_cache(self.cache, "session-aaa", surface=225_865, pressure=302_348, last=1)
         make_cache(self.cache, "session-bbb", surface=419_000, pressure=419_000, last=2)
+        os.environ["DSH_CONTINUITY_PROJCACHE"] = str(self.cache)
 
     def tearDown(self):
+        for k, v in self._env.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
         self.tmp.cleanup()
+
+    def _profile(self, body: str) -> Path:
+        d = self.root / "profile"
+        d.mkdir(exist_ok=True)
+        (d / "cordis.patch.yml").write_text(body, encoding="utf-8")
+        return d
 
     def test_load_sessions(self):
         rows = continuity.load_sessions(self.cache)
@@ -91,6 +107,56 @@ class Tests(unittest.TestCase):
         self.assertEqual(rc, 0)
         data = json.loads(buf.getvalue())
         self.assertEqual(data["sid"], "session-bbb")
+
+    def test_threshold_ratio_comes_from_profile(self):
+        prof = self._profile(
+            "- id: other\n  config:\n    thresholdRatio: 0.15\n"
+            "- id: compaction-basic\n  disabled: false\n  config:\n"
+            "    thresholdRatio: 0.37  # 改过\n"
+        )
+        os.environ["DSH_PROFILE_DIR"] = str(prof)
+        self.assertAlmostEqual(
+            continuity.read_threshold_ratio(prof / "cordis.patch.yml"), 0.37)
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rc = continuity.main(["status", "--json", "session-aaa"])
+        self.assertEqual(rc, 0)
+        data = json.loads(buf.getvalue())
+        self.assertAlmostEqual(data["thresholdRatio"], 0.37)
+        self.assertEqual(data["thresholdSource"], "profile")
+        self.assertEqual(data["thresholdTokens"], int(1_048_576 * 0.37))
+
+    def test_threshold_ratio_default_when_profile_missing_or_disabled(self):
+        prof = self._profile(
+            "- id: compaction-basic\n  disabled: true\n  config:\n"
+            "    thresholdRatio: 0.55\n"
+        )
+        os.environ["DSH_PROFILE_DIR"] = str(prof)
+        self.assertIsNone(continuity.read_threshold_ratio(prof / "cordis.patch.yml"))
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            continuity.main(["status", "--json", "session-aaa"])
+        data = json.loads(buf.getvalue())
+        self.assertEqual(data["thresholdRatio"], continuity.DEFAULT_RATIO)
+        self.assertEqual(data["thresholdSource"], "default")
+        os.environ["DSH_PROFILE_DIR"] = str(self.root / "nope")
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            continuity.main(["status", "--json", "session-aaa"])
+        data = json.loads(buf.getvalue())
+        self.assertEqual(data["thresholdSource"], "default")
+
+    def test_threshold_ratio_cli_overrides_profile(self):
+        prof = self._profile(
+            "- id: compaction-basic\n  config:\n    thresholdRatio: 0.37\n"
+        )
+        os.environ["DSH_PROFILE_DIR"] = str(prof)
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            continuity.main(["status", "--json", "session-aaa", "--ratio", "0.5"])
+        data = json.loads(buf.getvalue())
+        self.assertEqual(data["thresholdRatio"], 0.5)
+        self.assertEqual(data["thresholdSource"], "cli")
 
     def test_diary_creates_and_appends(self):
         buf = io.StringIO()
