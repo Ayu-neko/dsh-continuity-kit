@@ -1,10 +1,10 @@
 # DSH Continuity Kit · DSH 会话续航套件
 
-> **v0.1.0 · 2026-12-20** · 在 DSH 0.3.0-rc.4（Windows 10）上测试过
+> **v0.1.1 · 2026-12-23** · 在 DSH 0.3.0-rc.4（Windows 10）上测试过
 >
 > 给 DeepSeek Harness（DSH）的会话续航套件：上下文压过之后还接得上，窗口换过之后还接得住，无人开口时也能按约醒来。
 
-**`v0.1.0` 现在可以装了。** 看 [INSTALL.md](INSTALL.md) 走一遍三分钟接入：
+**`v0.1.1` 现在可以装了。** 看 [INSTALL.md](INSTALL.md) 走一遍三分钟接入：
 
 ```powershell
 git clone https://github.com/Ayu-neko/dsh-continuity-kit.git dsh-continuity-kit
@@ -16,7 +16,7 @@ python tools\continuity.py init --workspace <你的 DSH 工作区>
 
 ## 它由三件组成
 
-| 模块 | 它管什么 | v0.1.0 里有什么 |
+| 模块 | 它管什么 | v0.1.1 里有什么 |
 |---|---|---|
 | **Chain Heartbeat · 链式心跳** | 一次性定时唤醒；醒来的第一件事，是给自己安排下一次 | `template/heartbeat/prompt.zh.md`；`CONTINUITY.md` 里的挂法 |
 | **Continuity Board · 续航清单** | DSH 右侧栏一页：上半待办，下半全部定时任务，可增、可勾、可停、可删 | `plugins/dsh-continuity-board/`（DSH 插件，需要 better-sidebar） |

@@ -16,7 +16,7 @@
 
 - 录一张右侧栏续航清单的截图，补进 README。
 - 把「全新 profile」验收真的做出来（另一个 DSH home）。
-- ✅ 2026-12-22（未发布）：`status` 不传 `--ratio` 时从当前 profile 的 `compaction-basic.config.thresholdRatio` 自动读（读不到 / disabled 回退 0.4；`--ratio` 显式优先；`--json` 多 `thresholdSource`）。改前查过同类 dsh-context-truth / dsh-context-budget / dsh-context-doctor / dsh-sieve，只借思路，不做新插件。
+- ✅ v0.1.1（2026-12-23）：`status` 不传 `--ratio` 时从当前 profile 的 `compaction-basic.config.thresholdRatio` 自动读（读不到 / disabled 回退 0.4；`--ratio` 显式优先；`--json` 多 `thresholdSource`）。改前查过同类 dsh-context-truth / dsh-context-budget / dsh-context-doctor / dsh-sieve，只借思路，不做新插件。
 - 一键 `init` 的更多平台支持 / 更好的报错。
 - 收 issue 里别人报的环境差异。
 

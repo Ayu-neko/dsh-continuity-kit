@@ -10,7 +10,7 @@
 | 组件 | 状态 |
 |---|---|
 | 文档 | v0.1.0 完成 |
-| `tools/continuity.py` | v0.1.0；Python 7 个测试过；本机真数据 status 跑过 |
+| `tools/continuity.py` | v0.1.1；Python 11 个测试过；本机真数据 status 跑过；thresholdRatio 自动读（profile / cli / default） |
 | 记忆模板 | v0.1.0 |
 | 链式心跳提示词 | v0.1.0；本机实际链式心跳用同一套规则跑过 |
 | 清单插件通用版 | v0.1.0；Node 5 个测试过；在本机测试 profile 用 install_bundle 装过：enabled=true、fiberPhase=active（UI 截图未验） |

@@ -1,6 +1,6 @@
 # 安装 · Getting started
 
-v0.1.0 在 **DSH 0.3.0-rc.4**（Windows 10）上测过。需要 Python 3.10+；清单插件还要 better-sidebar（另一款 DSH 插件，0.35.1 测过）。
+v0.1.1 在 **DSH 0.3.0-rc.4**（Windows 10）上测过。需要 Python 3.10+；清单插件还要 better-sidebar（另一款 DSH 插件，0.35.1 测过）。
 
 > 只有要用右侧栏清单的人需要装插件。水位工具、模板、链式心跳，只靠 Python 就能跑。
 
