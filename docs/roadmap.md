@@ -14,6 +14,7 @@
 
 ## 下一步（v0.2 候选）
 
+- 2026-12-23 已做：从 GitHub clone v0.1.1 到空工作区，`init → check → status → diary` 通过；“全新 DSH profile”仍未做。
 - 录一张右侧栏续航清单的截图，补进 README。
 - 把「全新 profile」验收真的做出来（另一个 DSH home）。
 - ✅ v0.1.1（2026-12-23）：`status` 不传 `--ratio` 时从当前 profile 的 `compaction-basic.config.thresholdRatio` 自动读（读不到 / disabled 回退 0.4；`--ratio` 显式优先；`--json` 多 `thresholdSource`）。改前查过同类 dsh-context-truth / dsh-context-budget / dsh-context-doctor / dsh-sieve，只借思路，不做新插件。

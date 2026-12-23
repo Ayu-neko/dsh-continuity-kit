@@ -14,7 +14,7 @@
 | 记忆模板 | v0.1.0 |
 | 链式心跳提示词 | v0.1.0；本机实际链式心跳用同一套规则跑过 |
 | 清单插件通用版 | v0.1.0；Node 5 个测试过；在本机测试 profile 用 install_bundle 装过：enabled=true、fiberPhase=active（UI 截图未验） |
-| 干净工作区 `init → check → status → diary` | 2026-12-20 临时目录里跑过，通过 |
+| 干净工作区 `init → check → status → diary` | 2026-12-20 临时目录里跑过；2026-12-23 从 GitHub 重新 clone v0.1.1（02ee9fc）到空工作区再走一遍，通过（11 个 Python 测试也过） |
 | 全新 DSH profile 从零安装 | **未做**——没在本机重装一个全新 DSH 来验 |
 
 注意：
