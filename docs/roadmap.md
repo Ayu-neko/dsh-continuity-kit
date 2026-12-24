@@ -14,6 +14,7 @@
 
 ## 下一步（v0.2 候选）
 
+- 2026-12-24：临时 DSH_HOME + web 模板建 continuity-test，装 dsh-continuity-board 成功，起 web root 200 / API 200；缺 better-sidebar 的右栏 UI 没验，desktop 模板不是内置。
 - 2026-12-23 已做：从 GitHub clone v0.1.1 到空工作区，`init → check → status → diary` 通过；“全新 DSH profile”仍未做。
 - 录一张右侧栏续航清单的截图，补进 README。
 - 把「全新 profile」验收真的做出来（另一个 DSH home）。
